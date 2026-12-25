@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Library as LibraryIcon, Layers, Plus } from "lucide-react";
+import { Blend, Database, LayoutDashboard, Library as LibraryIcon, Layers, Plus } from "lucide-react";
 import { api, fillMissing } from "./api";
 import Dashboard from "./pages/Dashboard";
 import Library from "./pages/Library";
 import ContextForm from "./pages/ContextForm";
 import Generator from "./pages/Generator";
+import Mixer from "./pages/Mixer";
+import QueryInspector from "./components/QueryInspector";
 
 const NAV = [
   { page: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { page: "library", label: "Library", icon: LibraryIcon },
+  { page: "mixer", label: "Mixer", icon: Blend },
 ];
 
 export default function App() {
@@ -17,6 +20,8 @@ export default function App() {
   const [contexts, setContexts] = useState(null); // null means still loading
   const [stats, setStats] = useState(null);
   const [error, setError] = useState("");
+  // The inspector starts open only when the screen is wide enough to fit it at the side.
+  const [showInspector, setShowInspector] = useState(() => window.innerWidth >= 1280);
 
   // Load everything again after each change, so the dashboard is always correct.
   async function refresh() {
@@ -68,6 +73,8 @@ export default function App() {
     content = !error && <p className="text-muted">Loading your contexts…</p>;
   } else if (view.page === "library") {
     content = <Library allContexts={contexts} go={go} onDelete={deleteContext} />;
+  } else if (view.page === "mixer") {
+    content = <Mixer allContexts={contexts} go={go} />;
   } else {
     content = <Dashboard contexts={contexts} stats={stats} go={go} />;
   }
@@ -93,26 +100,39 @@ export default function App() {
               }`}
             >
               <Icon size={17} />
-              {label}
+              <span className="max-sm:sr-only">{label}</span>
             </button>
           ))}
         </nav>
 
         <button className="btn-primary md:mt-4" onClick={() => go("form")} aria-label="New context">
           <Plus size={17} />
-          <span className="max-sm:sr-only">New context</span>
+          <span className="max-md:sr-only">New context</span>
+        </button>
+
+        <button
+          onClick={() => setShowInspector(!showInspector)}
+          aria-pressed={showInspector}
+          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors md:mt-auto ${
+            showInspector ? "bg-raised text-ink" : "text-muted hover:text-ink"
+          }`}
+        >
+          <Database size={17} />
+          <span className="max-md:sr-only">Query Inspector</span>
         </button>
       </aside>
 
-      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 md:px-10 md:py-10">
+      <main className={`mx-auto w-full max-w-6xl min-w-0 px-4 py-8 md:px-10 md:py-10 ${showInspector ? "max-xl:pb-[50vh]" : ""}`}>
         {error && (
           <div role="alert" className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm">
             {error}
             <button className="btn" onClick={refresh}>Try again</button>
           </div>
         )}
-        {content}
+        <div className="@container">{content}</div>
       </main>
+
+      {showInspector && <QueryInspector onClose={() => setShowInspector(false)} />}
     </div>
   );
 }

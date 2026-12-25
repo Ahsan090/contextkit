@@ -103,7 +103,7 @@ export default function Library({ allContexts, go, onDelete }) {
           <button className="btn" onClick={clearFilters}>Clear filters</button>
         </EmptyState>
       ) : (
-        <div className={`grid gap-4 ${layout === "grid" ? "lg:grid-cols-2" : ""}`}>
+        <div className={`grid gap-4 ${layout === "grid" ? "@2xl:grid-cols-2" : ""}`}>
           {results.map((context) => (
             <ContextCard key={context._id} context={context} go={go} onDelete={onDelete} />
           ))}

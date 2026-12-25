@@ -43,8 +43,8 @@ export default function Dashboard({ contexts, stats, go }) {
             ))}
           </dl>
 
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-5">
-            <section className="card p-6 lg:col-span-2">
+          <div className="mt-6 grid items-start gap-6 @3xl:grid-cols-5">
+            <section className="card p-6 @3xl:col-span-2">
               <h2 className="font-semibold">Contexts per category</h2>
               <ul className="mt-5 space-y-4">
                 {categories.map(({ _id, total }) => (
@@ -61,7 +61,7 @@ export default function Dashboard({ contexts, stats, go }) {
               </ul>
             </section>
 
-            <section className="card p-6 lg:col-span-3">
+            <section className="card p-6 @3xl:col-span-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">Recently created</h2>
                 <button className="flex items-center gap-1 text-sm text-accent-soft hover:text-ink" onClick={() => go("library")}>

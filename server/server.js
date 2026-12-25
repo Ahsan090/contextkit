@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { MongoClient, ObjectId } from "mongodb";
+import { watchQueries, getQueries } from "./inspector.js";
 
 const app = express();
 app.use(cors()); // lets the React app (another port) call this server
@@ -9,7 +10,9 @@ app.use(express.json()); // turns JSON request bodies into req.body
 
 // Connect to MongoDB, then choose the database and the collection.
 // MongoDB creates both automatically when the first document is saved.
-const client = new MongoClient(process.env.MONGODB_URI);
+// monitorCommands makes the driver announce each command, for the Query Inspector.
+const client = new MongoClient(process.env.MONGODB_URI, { monitorCommands: true });
+watchQueries(client);
 await client.connect();
 const db = client.db("contextkit");
 const collection = db.collection("contexts");
@@ -64,6 +67,35 @@ app.get("/api/stats/summary", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Could not load statistics" });
+  }
+});
+
+// ---------- QUERY INSPECTOR: the latest queries (from memory, not MongoDB) ----------
+app.get("/api/queries", (req, res) => {
+  res.json(getQueries());
+});
+
+// ---------- READ: several contexts at once, for the mixer ----------
+// This must stay above "/api/contexts/:id", or Express would treat "mix" as an ID.
+app.get("/api/contexts/mix", async (req, res) => {
+  try {
+    // The address looks like /api/contexts/mix?ids=firstId,secondId
+    const ids = String(req.query.ids || "").split(",");
+    if (!ids.every((id) => ObjectId.isValid(id))) {
+      return res.status(400).json({ error: "Invalid context ID" });
+    }
+
+    // $in: match documents whose _id is any one of the values in this array.
+    const contexts = await collection
+      .find({ _id: { $in: ids.map((id) => new ObjectId(id)) } })
+      .toArray();
+
+    // $in doesn't keep our order, so put them in the order the user picked.
+    contexts.sort((a, b) => ids.indexOf(String(a._id)) - ids.indexOf(String(b._id)));
+    res.json(contexts);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not mix the contexts" });
   }
 });
 

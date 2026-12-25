@@ -4,6 +4,14 @@ ContextKit stores reusable background information for AI tools. You describe a p
 
 It's a university NoSQL project, so the database code is deliberately simple: one collection, no Mongoose, and every query in one file ([server/server.js](server/server.js)).
 
+## What it does
+
+- **Library:** create, edit, delete, search and filter contexts.
+- **Generator:** turn one context into text you can paste into an AI tool.
+- **Mixer:** combine several contexts into one package, in the order you choose.
+- **Query Inspector:** see the real MongoDB query behind each click, with its result count and time.
+- **Dashboard:** totals and contexts per category.
+
 **Built with:** React, Vite, Tailwind CSS, Node.js, Express and MongoDB (official driver).
 
 ## 1. Install what you need
@@ -106,11 +114,15 @@ Then open <http://localhost:5173>.
 | Request | What it does | MongoDB operation |
 |---|---|---|
 | `GET /api/contexts` | List contexts. Optional filters: `category`, `search`, `sectionTitle` | `find()` |
+| `GET /api/contexts/mix?ids=a,b` | Get several contexts, in that order | `find()` with `$in` |
 | `GET /api/contexts/:id` | Get one context | `findOne()` |
 | `POST /api/contexts` | Create a context | `insertOne()` |
 | `PUT /api/contexts/:id` | Update a context | `updateOne()` |
 | `DELETE /api/contexts/:id` | Delete a context | `deleteOne()` |
 | `GET /api/stats/summary` | Dashboard numbers | `countDocuments()`, `aggregate()` |
+| `GET /api/queries` | The last 20 queries, for the Query Inspector | None, read from memory |
+
+The Query Inspector ([server/inspector.js](server/inspector.js)) uses the driver's command monitoring. It has no login, so remove it before putting the app online with real data.
 
 ## If something goes wrong
 
