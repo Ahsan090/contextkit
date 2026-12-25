@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* The design system: these become classes such as bg-panel and text-muted. */
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --color-canvas: #0c0d14;
+  --color-panel: #13151f;
+  --color-raised: #1b1e2b;
+  --color-line: #282c3d;
+  --color-ink: #eceef6;
+  --color-muted: #a0a6bb;
+  --color-accent: #7c6cf2;
+  --color-accent-soft: #b5abff;
+  --color-danger: #ff8f8f;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+  background-image: radial-gradient(900px 420px at 70% -160px, #7c6cf230, transparent);
+  background-repeat: no-repeat;
+}
+
+@layer base {
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-panel;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted/70 transition-colors hover:border-muted/40;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-raised px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:border-muted/50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#6654e0] px-3.5 py-2 text-sm font-medium whitespace-nowrap text-white transition-colors hover:bg-accent;
+  }
+  .icon-btn {
+    @apply inline-flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
